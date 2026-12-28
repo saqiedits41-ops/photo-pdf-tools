@@ -150,6 +150,41 @@
   .status{font-weight:700;color:var(--muted);font-size:.92rem;min-height:1.4em}
   .status.err{color:var(--rose)}
 
+  /* resize settings (compress tool) */
+  .rz-card{border:1.5px solid var(--line);border-radius:var(--radius);padding:1.05rem;background:var(--surface)}
+  .rz-card h3{font-size:1.12rem;margin-bottom:.85rem}
+  .rz-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;background:var(--surface2);
+    border:1px solid var(--line);border-radius:14px;padding:.3rem;margin-bottom:1rem}
+  .rz-tab{border:0;background:transparent;color:var(--muted);border-radius:10px;
+    padding:.62rem .3rem;font-weight:800;font-size:.92rem;min-height:2.6rem}
+  .rz-tab[aria-selected="true"]{background:var(--surface);color:var(--violet);
+    box-shadow:0 4px 14px rgba(38,16,110,.16)}
+  @media (prefers-color-scheme: dark){.rz-tab[aria-selected="true"]{color:#c4b5fd}}
+  .rz-panel[hidden]{display:none}
+  .rz-dims{display:grid;grid-template-columns:1fr 1fr 4.6rem;gap:.65rem;align-items:end}
+  .rz-dims label,.rz-field label{display:block;font-weight:800;font-size:.92rem;margin-bottom:.4rem}
+  .rz-dims label span,.rz-field label span{color:var(--muted);font-weight:600}
+  .rz input[type="number"]{width:100%;font:inherit;font-size:16px;font-weight:700;color:var(--ink);
+    background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:.68rem .8rem;min-height:2.9rem}
+  .rz input[type="number"]:focus{outline:3px solid color-mix(in srgb,var(--violet) 40%,transparent);border-color:var(--violet)}
+  .rz select{min-height:2.9rem;background:var(--surface)}
+  .rz-lock{display:flex;align-items:center;gap:.6rem;font-weight:800;margin-top:.9rem;cursor:pointer;min-height:2.4rem}
+  .rz-lock input{width:1.45rem;height:1.45rem;accent-color:var(--violet);flex:none;margin:0}
+  .rz-note{color:var(--muted);font-weight:600;font-size:.87rem;margin:.55rem 0 0}
+  .rz-presets{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}
+  .rz-preset{border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);
+    border-radius:999px;padding:.45rem .95rem;font-weight:800;min-height:2.4rem}
+  .rz-preset[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+  .rz-social{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+  .rz-social .rz-preset{border-radius:14px;text-align:left;padding:.6rem .8rem;line-height:1.25}
+  .rz-social .rz-preset small{display:block;font-weight:700;opacity:.75;font-size:.78rem}
+  .rz-target{display:grid;grid-template-columns:1fr 5.4rem;gap:.65rem}
+  .rz .field{margin-top:1rem}
+  @media (max-width:420px){
+    .rz-tab{font-size:.84rem;padding:.6rem .15rem}
+    .rz-social{grid-template-columns:1fr}
+  }
+
   /* image list (img2pdf) + page grid (pdf2img) */
   .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:.8rem;margin-top:1rem}
   .thumb{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface2)}
@@ -556,8 +591,8 @@
 
   <!-- ============ COMPRESS ============ -->
   <section class="panel" id="panel-compress" role="tabpanel" aria-labelledby="tab-compress">
-    <h2>Compress Image Online — Make Photo Size Smaller</h2>
-    <p class="sub">Shrink a photo so it fits upload limits on forms, job portals and WhatsApp — while keeping it clear to read. Reduce image size to 200 KB, 100 KB or less in seconds.</p>
+    <h2>Compress &amp; Resize Image Online — Make Photo Size Smaller</h2>
+    <p class="sub">Resize by width and height, by percentage, or to a ready social-media size — then shrink the file so it fits upload limits on forms, job portals and WhatsApp. Set a target like 200 KB or 100 KB and the photo is made to fit.</p>
     <div class="cols">
       <div>
         <div class="drop" id="c-drop">
@@ -572,29 +607,96 @@
           <div class="meta"><span>Original <b id="c-orig-size">—</b></span><span>Size <b id="c-orig-dims">—</b></span><span>New <b id="c-new-dims">—</b></span></div>
         </div>
       </div>
-      <div class="controls">
-        <div class="field">
-          <label for="c-quality">Quality <output id="c-quality-val">78%</output></label>
-          <input type="range" id="c-quality" min="10" max="100" value="78" />
+      <div class="controls rz">
+        <div class="rz-card">
+          <h3>Resize Settings</h3>
+          <div class="rz-tabs" role="tablist" aria-label="Resize by">
+            <button type="button" class="rz-tab" role="tab" id="c-tab-size" data-cmode="size" aria-selected="true">By Size</button>
+            <button type="button" class="rz-tab" role="tab" id="c-tab-percent" data-cmode="percent" aria-selected="false">As Percentage</button>
+            <button type="button" class="rz-tab" role="tab" id="c-tab-social" data-cmode="social" aria-selected="false">Social Media</button>
+          </div>
+
+          <div class="rz-panel" id="c-panel-size">
+            <div class="rz-dims">
+              <div>
+                <label for="c-width-input">Width</label>
+                <input type="number" id="c-width-input" inputmode="decimal" min="1" step="any" placeholder="Enter Width" />
+              </div>
+              <div>
+                <label for="c-height-input">Height</label>
+                <input type="number" id="c-height-input" inputmode="decimal" min="1" step="any" placeholder="Enter Height" />
+              </div>
+              <div>
+                <label for="c-unit"><span>Unit</span></label>
+                <select id="c-unit" aria-label="Size unit">
+                  <option value="px" selected>px</option>
+                  <option value="cm">cm</option>
+                  <option value="in">inch</option>
+                </select>
+              </div>
+            </div>
+            <label class="rz-lock" for="c-lock">
+              <input type="checkbox" id="c-lock" checked />
+              Lock Aspect Ratio
+            </label>
+            <p class="rz-note" id="c-orig-note">Choose a photo and its width and height will appear here.</p>
+          </div>
+
+          <div class="rz-panel" id="c-panel-percent" hidden>
+            <div class="rz-field">
+              <label for="c-percent-input">Resize to <span>(% of original)</span></label>
+              <input type="number" id="c-percent-input" inputmode="decimal" min="1" max="400" step="any" value="100" />
+            </div>
+            <input type="range" id="c-percent-range" min="5" max="200" value="100" aria-label="Resize percentage" />
+            <div class="rz-presets" aria-label="Quick percentages">
+              <button type="button" class="rz-preset" data-cpct="25">25%</button>
+              <button type="button" class="rz-preset" data-cpct="50">50%</button>
+              <button type="button" class="rz-preset" data-cpct="75">75%</button>
+              <button type="button" class="rz-preset" data-cpct="100" aria-pressed="true">100%</button>
+            </div>
+            <p class="rz-note" id="c-percent-note">100% keeps the original width and height.</p>
+          </div>
+
+          <div class="rz-panel" id="c-panel-social" hidden>
+            <div class="rz-social" id="c-social-list">
+              <button type="button" class="rz-preset" data-csocial="Instagram Post" data-w="1080" data-h="1080" aria-pressed="true">Instagram Post<small>1080 × 1080 px</small></button>
+              <button type="button" class="rz-preset" data-csocial="Instagram Portrait" data-w="1080" data-h="1350" aria-pressed="false">Instagram Portrait<small>1080 × 1350 px</small></button>
+              <button type="button" class="rz-preset" data-csocial="Story / Reel / TikTok" data-w="1080" data-h="1920" aria-pressed="false">Story / Reel / TikTok<small>1080 × 1920 px</small></button>
+              <button type="button" class="rz-preset" data-csocial="Facebook Post" data-w="1200" data-h="630" aria-pressed="false">Facebook Post<small>1200 × 630 px</small></button>
+              <button type="button" class="rz-preset" data-csocial="Facebook Cover" data-w="1640" data-h="924" aria-pressed="false">Facebook Cover<small>1640 × 924 px</small></button>
+              <button type="button" class="rz-preset" data-csocial="YouTube Thumbnail" data-w="1280" data-h="720" aria-pressed="false">YouTube Thumbnail<small>1280 × 720 px</small></button>
+              <button type="button" class="rz-preset" data-csocial="X (Twitter) Post" data-w="1600" data-h="900" aria-pressed="false">X (Twitter) Post<small>1600 × 900 px</small></button>
+              <button type="button" class="rz-preset" data-csocial="WhatsApp Profile" data-w="500" data-h="500" aria-pressed="false">WhatsApp Profile<small>500 × 500 px</small></button>
+            </div>
+            <p class="rz-note">The photo is centre-cropped to fill the size, so it never looks stretched.</p>
+          </div>
         </div>
-        <div class="field">
-          <label for="c-width">Maximum width</label>
-          <select id="c-width">
-            <option value="0">Keep original width</option>
-            <option value="1920">1920 px — full HD</option>
-            <option value="1280" selected>1280 px — good for forms</option>
-            <option value="1024">1024 px</option>
-            <option value="800">800 px — small &amp; light</option>
-            <option value="512">512 px — profile photo</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="c-format">Save as</label>
-          <select id="c-format">
-            <option value="image/jpeg" selected>JPG — smallest for photos</option>
-            <option value="image/webp">WebP — modern &amp; light</option>
-            <option value="image/png">PNG — lossless, bigger file</option>
-          </select>
+
+        <div class="rz-card">
+          <h3>Export Settings</h3>
+          <div class="rz-field">
+            <label for="c-target-input">Target File Size <span>(optional)</span></label>
+            <div class="rz-target">
+              <input type="number" id="c-target-input" inputmode="decimal" min="1" step="any" placeholder="e.g. 200" />
+              <select id="c-target-unit" aria-label="Target size unit">
+                <option value="KB" selected>KB</option>
+                <option value="MB">MB</option>
+              </select>
+            </div>
+            <p class="rz-note">Set a max output file size. Only works for JPG files (WebP too — PNG ignores it).</p>
+          </div>
+          <div class="field">
+            <label for="c-quality">Quality <output id="c-quality-val">78%</output></label>
+            <input type="range" id="c-quality" min="10" max="100" value="78" />
+          </div>
+          <div class="field">
+            <label for="c-format">Save Image As</label>
+            <select id="c-format">
+              <option value="image/jpeg" selected>JPG — smallest for photos</option>
+              <option value="image/webp">WebP — modern &amp; light</option>
+              <option value="image/png">PNG — lossless, bigger file</option>
+            </select>
+          </div>
         </div>
         <div class="resultbox" id="c-result" hidden>
           <div class="big" id="c-new-size">—</div>
@@ -603,17 +705,17 @@
         </div>
         <button class="btn green wide" id="c-download" disabled>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
-          Download Compressed Photo
+          Download Photo
         </button>
         <p class="status" id="c-status" role="status" aria-live="polite"></p>
       </div>
     </div>
     <div class="toolinfo">
-      <h3>How to compress an image online</h3>
+      <h3>How to compress and resize an image online</h3>
       <ol>
-        <li>Tap <b>Choose Photo</b> and pick a JPG, PNG or WebP picture.</li>
-        <li>Move the quality slider and pick a maximum width — the new file size shows instantly, before you download.</li>
-        <li>Tap <b>Download Compressed Photo</b>. For most forms, quality near 75% and width 1280 px gives a clear photo under 200 KB.</li>
+        <li>Tap <b>Choose Photo</b> and pick a JPG, PNG or WebP picture — its width and height appear in the Resize Settings.</li>
+        <li>Resize <b>By Size</b> (type width and height in px, cm or inch, with Lock Aspect Ratio keeping the shape), <b>As Percentage</b>, or pick a <b>Social Media</b> size like Instagram or YouTube.</li>
+        <li>For a form limit, type a <b>Target File Size</b> such as 200 KB, choose <b>Save Image As</b> JPG, and tap <b>Download Photo</b> — the new size shows before you download.</li>
       </ol>
       <p>The photo is compressed inside your browser, so it is never uploaded anywhere.</p>
     </div>
@@ -1485,39 +1587,177 @@
     Array.prototype.forEach.call(document.querySelectorAll(".reveal"), function(el){ el.classList.add("in"); });
   }
 
-  /* ================= COMPRESS ================= */
-  var cState = { file:null, img:null, url:null, outBlob:null, outExt:"jpg", timer:null };
-  function cProcess(){
-    if (!cState.img) return;
-    var maxW = parseInt($("c-width").value, 10);
-    var quality = parseInt($("c-quality").value, 10) / 100;
-    var type = $("c-format").value;
-    var w = cState.img.naturalWidth, h = cState.img.naturalHeight;
-    if (maxW && w > maxW){ h = Math.round(h * maxW / w); w = maxW; }
+  /* ================= COMPRESS / RESIZE ================= */
+  var cState = { file:null, img:null, url:null, outBlob:null, outExt:"jpg", timer:null,
+                 mode:"size", social:{name:"Instagram Post", w:1080, h:1080}, seq:0 };
+  function cUnitFactor(){
+    var u = $("c-unit").value;
+    return u === "cm" ? 96/2.54 : (u === "in" ? 96 : 1);
+  }
+  function cToPx(v){ return parseFloat(v) * cUnitFactor(); }
+  function cFromPx(px){
+    var v = px / cUnitFactor();
+    return $("c-unit").value === "px" ? Math.round(v) : Math.round(v*100)/100;
+  }
+  function cSetDimFields(wPx, hPx){
+    $("c-width-input").value = cFromPx(wPx);
+    $("c-height-input").value = cFromPx(hPx);
+  }
+  function cOrigDims(){
+    return cState.img ? {w:cState.img.naturalWidth, h:cState.img.naturalHeight} : null;
+  }
+  function cTargetDims(){
+    var o = cOrigDims(); if (!o) return null;
+    if (cState.mode === "social") return {w:cState.social.w, h:cState.social.h, crop:true};
+    if (cState.mode === "percent"){
+      var pct = parseFloat($("c-percent-input").value);
+      if (!pct || pct <= 0) return null;
+      return {w:Math.max(1, Math.round(o.w*pct/100)), h:Math.max(1, Math.round(o.h*pct/100))};
+    }
+    var w = cToPx($("c-width-input").value), h = cToPx($("c-height-input").value);
+    if ((!w || w <= 0) && (!h || h <= 0)) return {w:o.w, h:o.h};
+    if (!w || w <= 0) w = h * o.w / o.h;
+    if (!h || h <= 0) h = w * o.h / o.w;
+    return {w:Math.round(w), h:Math.round(h)};
+  }
+  function cMakeCanvas(w, h, crop, type){
+    var o = cOrigDims();
     var canvas = document.createElement("canvas");
     canvas.width = w; canvas.height = h;
     var ctx = canvas.getContext("2d");
     if (type === "image/jpeg"){ ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,w,h); }
-    ctx.drawImage(cState.img, 0, 0, w, h);
-    canvasBlob(canvas, type, quality).then(function(blob){
-      if (!blob){ $("c-status").textContent = "This format is not supported by your browser — try JPG."; $("c-status").className = "status err"; return; }
-      cState.outBlob = blob;
-      cState.outExt = type === "image/png" ? "png" : (type === "image/webp" ? "webp" : "jpg");
-      $("c-new-dims").textContent = w + " × " + h + " px";
-      $("c-new-size").textContent = fmtBytes(blob.size);
-      var saved = cState.file.size - blob.size;
-      var pct = Math.round(saved / cState.file.size * 100);
-      $("c-saved").textContent = saved > 0
-        ? pct + "% smaller than the original (" + fmtBytes(cState.file.size) + ")"
-        : "Bigger than the original — lower the quality or width.";
-      $("c-bar").style.width = Math.max(2, Math.min(100, blob.size / cState.file.size * 100)) + "%";
-      $("c-result").hidden = false;
-      $("c-download").disabled = false;
-      $("c-status").textContent = type === "image/png" ? "PNG ignores the quality slider — JPG or WebP will be much smaller." : "";
-      $("c-status").className = "status";
-    });
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    if (crop){
+      var scale = Math.max(w/o.w, h/o.h);
+      var sw = w/scale, sh = h/scale;
+      ctx.drawImage(cState.img, (o.w-sw)/2, (o.h-sh)/2, sw, sh, 0, 0, w, h);
+    } else {
+      ctx.drawImage(cState.img, 0, 0, w, h);
+    }
+    return canvas;
   }
-  function cSchedule(){ clearTimeout(cState.timer); cState.timer = setTimeout(cProcess, 160); }
+  function cShowResult(blob, w, h, type, note){
+    cState.outBlob = blob;
+    cState.outExt = type === "image/png" ? "png" : (type === "image/webp" ? "webp" : "jpg");
+    $("c-new-dims").textContent = w + " × " + h + " px";
+    $("c-new-size").textContent = fmtBytes(blob.size);
+    var saved = cState.file.size - blob.size;
+    var pct = Math.round(saved / cState.file.size * 100);
+    $("c-saved").textContent = saved > 0
+      ? pct + "% smaller than the original (" + fmtBytes(cState.file.size) + ")"
+      : "Bigger than the original — lower the quality, size or target file size.";
+    $("c-bar").style.width = Math.max(2, Math.min(100, blob.size / cState.file.size * 100)) + "%";
+    $("c-result").hidden = false;
+    $("c-download").disabled = false;
+    $("c-status").textContent = note || "";
+    $("c-status").className = "status";
+  }
+  function cProcess(){
+    if (!cState.img) return;
+    var seq = ++cState.seq;
+    var dims = cTargetDims();
+    var type = $("c-format").value;
+    var quality = parseInt($("c-quality").value, 10) / 100;
+    if (!dims || dims.w < 1 || dims.h < 1){
+      $("c-status").textContent = "Type a width and height bigger than 0.";
+      $("c-status").className = "status err";
+      return;
+    }
+    if (dims.w > 12000 || dims.h > 12000){
+      $("c-status").textContent = "That size is too big for a browser — keep width and height under 12000 px.";
+      $("c-status").className = "status err";
+      return;
+    }
+    var targetVal = parseFloat($("c-target-input").value);
+    var targetBytes = (targetVal && targetVal > 0)
+      ? targetVal * ($("c-target-unit").value === "MB" ? 1024*1024 : 1024) : 0;
+    var canvas = cMakeCanvas(dims.w, dims.h, dims.crop, type);
+    if (!targetBytes || type === "image/png"){
+      canvasBlob(canvas, type, quality).then(function(blob){
+        if (seq !== cState.seq) return;
+        if (!blob){ $("c-status").textContent = "This format is not supported by your browser — try JPG."; $("c-status").className = "status err"; return; }
+        cShowResult(blob, dims.w, dims.h, type,
+          type === "image/png"
+            ? (targetBytes ? "PNG ignores the target file size and quality — choose JPG to hit a target like 200 KB."
+                           : "PNG ignores the quality slider — JPG or WebP will be much smaller.")
+            : "");
+      });
+      return;
+    }
+    /* Target file size: find the best quality that still fits,
+       shrinking the picture a little only if quality alone cannot. */
+    $("c-status").textContent = "Making the photo fit " + fmtBytes(targetBytes) + "…";
+    $("c-status").className = "status";
+    var w = dims.w, h = dims.h, tries = 0;
+    function attempt(){
+      var cv = (w === dims.w && h === dims.h) ? canvas : cMakeCanvas(w, h, dims.crop, type);
+      var lo = 0.05, hi = 0.98, best = null, step = 0;
+      function probe(){
+        if (seq !== cState.seq) return;
+        if (step >= 9){
+          if (best){
+            cShowResult(best, w, h, type,
+              (w !== dims.w || h !== dims.h)
+                ? "Fits your target — the picture was also made a little smaller (" + w + " × " + h + " px) to get there."
+                : "Fits your target of " + fmtBytes(targetBytes) + ".");
+          } else if (tries < 14 && w > 40 && h > 40){
+            tries++; w = Math.max(20, Math.round(w*0.85)); h = Math.max(20, Math.round(h*0.85));
+            attempt();
+          } else {
+            canvasBlob(cv, type, 0.05).then(function(blob){
+              if (seq !== cState.seq || !blob) return;
+              cShowResult(blob, w, h, type, "This is the smallest it can get — still above " + fmtBytes(targetBytes) + ". Try a smaller width and height.");
+            });
+          }
+          return;
+        }
+        step++;
+        var mid = (lo + hi) / 2;
+        canvasBlob(cv, type, mid).then(function(blob){
+          if (seq !== cState.seq) return;
+          if (!blob){ $("c-status").textContent = "This format is not supported by your browser — try JPG."; $("c-status").className = "status err"; return; }
+          if (blob.size <= targetBytes){ best = blob; lo = mid; } else { hi = mid; }
+          probe();
+        });
+      }
+      probe();
+    }
+    attempt();
+  }
+  function cSchedule(){ clearTimeout(cState.timer); cState.timer = setTimeout(cProcess, 220); }
+  function cSyncPercentNote(){
+    var o = cOrigDims(), pct = parseFloat($("c-percent-input").value);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cpct]"), function(b){
+      b.setAttribute("aria-pressed", String(parseFloat(b.getAttribute("data-cpct")) === pct));
+    });
+    if (o && pct > 0){
+      $("c-percent-note").textContent = pct + "% of the original = " +
+        Math.max(1, Math.round(o.w*pct/100)) + " × " + Math.max(1, Math.round(o.h*pct/100)) + " px.";
+      if (cState.mode === "percent")
+        cSetDimFields(Math.max(1, Math.round(o.w*pct/100)), Math.max(1, Math.round(o.h*pct/100)));
+    }
+  }
+  function cSetMode(mode){
+    cState.mode = mode;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cmode]"), function(t){
+      t.setAttribute("aria-selected", String(t.getAttribute("data-cmode") === mode));
+    });
+    $("c-panel-size").hidden = mode !== "size";
+    $("c-panel-percent").hidden = mode !== "percent";
+    $("c-panel-social").hidden = mode !== "social";
+    var o = cOrigDims();
+    if (mode === "percent" && o){
+      var w = cToPx($("c-width-input").value);
+      var pct = (w && w > 0) ? Math.round(w/o.w*100) : 100;
+      pct = Math.max(1, Math.min(400, pct));
+      $("c-percent-input").value = pct;
+      $("c-percent-range").value = Math.max(5, Math.min(200, pct));
+      cSyncPercentNote();
+    }
+    if (mode === "social") cSetDimFields(cState.social.w, cState.social.h);
+    cProcess();
+  }
   function cLoad(files){
     var file = files.filter(isImageFile)[0];
     if (!file){
@@ -1537,21 +1777,83 @@
       $("c-preview").hidden = false;
       $("c-orig-size").textContent = fmtBytes(file.size);
       $("c-orig-dims").textContent = res.img.naturalWidth + " × " + res.img.naturalHeight + " px";
+      $("c-orig-note").textContent = "Original size: " + res.img.naturalWidth + " × " + res.img.naturalHeight +
+        " px. Type a new width or height to resize it.";
+      if (cState.mode === "social") cSetDimFields(cState.social.w, cState.social.h);
+      else cSetDimFields(res.img.naturalWidth, res.img.naturalHeight);
+      $("c-percent-input").value = 100;
+      $("c-percent-range").value = 100;
+      cSyncPercentNote();
       cProcess();
       setTimeout(function(){ scrollIfNeeded($("c-download")); }, 350);
     }).catch(function(){ showFileError("c-status", "That photo could not be opened — it may be damaged. Try another photo."); });
   }
   $("c-file").addEventListener("change", function(e){ cLoad(Array.prototype.slice.call(e.target.files)); e.target.value = ""; });
   bindDrop($("c-drop"), cLoad, "c-file");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cmode]"), function(t){
+    t.addEventListener("click", function(){ cSetMode(t.getAttribute("data-cmode")); });
+  });
+  $("c-width-input").addEventListener("input", function(){
+    var o = cOrigDims(), w = cToPx(this.value);
+    if (o && $("c-lock").checked && w > 0) $("c-height-input").value = cFromPx(w * o.h / o.w);
+    cSchedule();
+  });
+  $("c-height-input").addEventListener("input", function(){
+    var o = cOrigDims(), h = cToPx(this.value);
+    if (o && $("c-lock").checked && h > 0) $("c-width-input").value = cFromPx(h * o.w / o.h);
+    cSchedule();
+  });
+  $("c-lock").addEventListener("change", function(){
+    var o = cOrigDims(), w = cToPx($("c-width-input").value);
+    if (this.checked && o && w > 0) $("c-height-input").value = cFromPx(w * o.h / o.w);
+    cProcess();
+  });
+  $("c-unit").addEventListener("change", function(){
+    var prev = this.getAttribute("data-prev") || "px";
+    var prevFactor = prev === "cm" ? 96/2.54 : (prev === "in" ? 96 : 1);
+    var w = parseFloat($("c-width-input").value) * prevFactor;
+    var h = parseFloat($("c-height-input").value) * prevFactor;
+    if (w > 0 && h > 0) cSetDimFields(w, h);
+    this.setAttribute("data-prev", this.value);
+  });
+  $("c-percent-input").addEventListener("input", function(){
+    var pct = parseFloat(this.value);
+    if (pct > 0) $("c-percent-range").value = Math.max(5, Math.min(200, pct));
+    cSyncPercentNote(); cSchedule();
+  });
+  $("c-percent-range").addEventListener("input", function(){
+    $("c-percent-input").value = this.value;
+    cSyncPercentNote(); cSchedule();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cpct]"), function(b){
+    b.addEventListener("click", function(){
+      $("c-percent-input").value = b.getAttribute("data-cpct");
+      $("c-percent-range").value = b.getAttribute("data-cpct");
+      cSyncPercentNote(); cProcess();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-csocial]"), function(b){
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll("[data-csocial]"), function(x){
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      cState.social = { name:b.getAttribute("data-csocial"),
+                        w:parseInt(b.getAttribute("data-w"), 10),
+                        h:parseInt(b.getAttribute("data-h"), 10) };
+      cSetDimFields(cState.social.w, cState.social.h);
+      cProcess();
+    });
+  });
+  $("c-target-input").addEventListener("input", cSchedule);
+  $("c-target-unit").addEventListener("change", cProcess);
   $("c-quality").addEventListener("input", function(){
     $("c-quality-val").textContent = $("c-quality").value + "%"; cSchedule();
   });
-  $("c-width").addEventListener("change", cProcess);
   $("c-format").addEventListener("change", cProcess);
   $("c-download").addEventListener("click", function(){
     if (!cState.outBlob) return;
     downloadBlob(cState.outBlob, baseName(cState.file.name) + "-compressed." + cState.outExt);
-    toast("Compressed photo downloaded.");
+    toast("Photo downloaded.");
   });
 
   /* ================= IMAGE TO PDF ================= */
