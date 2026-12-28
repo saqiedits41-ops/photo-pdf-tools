@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://saqiedits41-ops.github.io/photo-pdf-tools/sitemap.xml
